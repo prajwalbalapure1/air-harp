@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Air Harp</title>
+<meta name="theme-color" content="#030618">
+<meta name="description" content="Draw strings in the air and play them with your hands, a touch, or your mouse. A virtual harp with live hand tracking and plucked-string synthesis.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="preload" href="dm-sans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="lake.png" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.25 9a2.84 2.84 0 0 1 5.55.65c0 2.42-2.8 2.22-2.8 4.22M12 17h.01" /></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M8.5 3H4a1 1 0 0 0-1 1v4.5M15.5 3H20a1 1 0 0 1 1 1v4.5M8.5 21H4a1 1 0 0 1-1-1v-4.5M15.5 21H20a1 1 0 0 0 1-1v-4.5"/></symbol>
+  <symbol id="i-small" viewBox="0 0 24 24"><path d="M3 8.5h5.5V3m7 0v5.5H21m0 7h-5.5V21m-7 0v-5.5H3"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11.5 4 6 8.5H2.7v7H6l5.5 4.5ZM15.5 8.2a5.6 5.6 0 0 1 0 7.6m3.1-10.7a10 10 0 0 1 0 13.8"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11.5 4 6 8.5H2.7v7H6l5.5 4.5Zm5 5.5 5 5m0-5-5 5"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5.5" width="13.2" height="13" rx="2.8"/><path d="m15.2 10 5.6-3.45c.65-.4 1.2-.15 1.2.65v9.6c0 .8-.55 1.05-1.2.65L15.2 14Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 12.6V4.5a1.65 1.65 0 1 1 3.3 0v6.3-1.3a1.63 1.63 0 1 1 3.26 0v1.74-1.12a1.6 1.6 0 1 1 3.2 0v1.88-1a1.56 1.56 0 0 1 3.12 0v3.7c0 4.22-2.54 7.05-7.27 7.05-2.93 0-4.3-.87-6.36-3.4l-3.3-4.06c-1.48-1.87.63-3.75 2.37-2.23l1.68 1.56zM5.6 7.4a5.2 5.2 0 0 1-.17-3.72"/></symbol>
+  <symbol id="i-draw" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.65"/><circle cx="19" cy="5" r="2.65"/><path d="m7 17 10-10"/></symbol>
+  <symbol id="i-erase" viewBox="0 0 24 24"><path d="m3.2 12.1 9.3-9.2a2.1 2.1 0 0 1 3 0l5.65 5.6a2.1 2.1 0 0 1 0 3L12.6 20H8l-4.8-4.85a2.15 2.15 0 0 1 0-3.05ZM8 7.5 16.45 16M12 20h9.25"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3.5 4.5v5.1h5.1M3.8 9a8.6 8.6 0 1 1 .36 7"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2.5"/><path d="M5 9h.2M9.6 9h.2M14.2 9h.2M18.8 9h.2M5 12h.2M9.6 12h.2M14.2 12h.2M18.8 12h.2M8 15h8"/></symbol>
+</svg>
+<main id="stage" aria-label="Playable harp">
+  <div class="scene"></div>
+  <video id="feed" playsinline muted autoplay disablepictureinpicture></video>
+  <div class="shade"></div>
+  <canvas id="strings" aria-hidden="true"></canvas>
+  <canvas id="harp" tabindex="0" aria-label="Pluck the strings by tapping or swiping. Press A S D F G H J K to play the first eight strings."></canvas>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 42 40" class="brand-icon" aria-hidden="true">
+        <defs><linearGradient id="mark" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#7de6ff"/><stop offset=".52" stop-color="#ada7ff"/><stop offset="1" stop-color="#f7b7ed"/></linearGradient></defs>
+        <path d="M4 13v13M10.7 7v24M17.4 3v33M24.1 6v24M30.8 9v15M37.5 7v11" stroke="url(#mark)" stroke-width="3.9" stroke-linecap="round"/>
+      </svg>
+      <h1>Air Harp</h1>
+    </div>
+    <div class="top-controls">
+      <div class="volume">
+        <button id="mute" title="Mute" aria-label="Mute" class="icon-button"><svg class="icon"><use href="#i-volume"/></svg></button>
+        <input type="range" id="volume" min="0" max="100" value="75" aria-label="Volume">
+      </div>
+      <div class="divide"></div>
+      <button id="help" aria-label="How to play" aria-haspopup="dialog"><svg class="icon"><use href="#i-help"/></svg><span>How to play</span></button>
+      <button id="fullscreen" class="icon-button" aria-label="Enter full screen" title="Enter full screen"><svg class="icon"><use href="#i-full"/></svg></button>
+    </div>
+  </header>
+  <div id="status" role="status" hidden></div>
+  <div id="message" class="toast" role="status" hidden><span></span><button hidden></button><button class="icon-button" aria-label="Dismiss"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <div class="foot">
+    <div class="hint" id="hint">Tap or drag across the strings to play</div>
+    <div class="dock" aria-label="Instrument controls">
+      <button id="camera"><svg class="icon"><use href="#i-video"/></svg><span>Start camera</span></button>
+      <div class="divide"></div>
+      <div class="modes" role="group" aria-label="Interaction mode">
+        <button data-mode="play" aria-pressed="true"><svg class="icon"><use href="#i-play"/></svg>Play</button>
+        <button data-mode="draw" aria-pressed="false"><svg class="icon"><use href="#i-draw"/></svg>Draw</button>
+        <button data-mode="erase" aria-pressed="false"><svg class="icon"><use href="#i-erase"/></svg>Erase</button>
+      </div>
+      <div class="divide"></div>
+      <button id="reset" class="icon-button" aria-label="Restore original strings" title="Restore original strings"><svg class="icon"><use href="#i-reset"/></svg></button>
+      <button id="settings" class="icon-button" aria-label="Settings" title="Settings" aria-haspopup="dialog"><svg class="icon"><use href="#i-tune"/></svg></button>
+    </div>
+  </div>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-title"><h2 id="guide-title">How to play</h2><button class="close icon-button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="lesson"><svg class="icon"><use href="#i-video"/></svg><div><h3>Play in the air</h3><p>Start the camera and allow access. Step back until both hands are visible. Pinch your thumb and index finger on each hand, stretch a string between them, then release. Sweep a fingertip across it to play. Hand gestures pause while you use Draw or Erase.</p></div></div>
+    <div class="lesson"><svg class="icon"><use href="#i-play"/></svg><div><h3>Use a finger or mouse</h3><p>Tap any string or drag across several in Play mode. Faster swipes sound louder and brighter.</p></div></div>
+    <div class="lesson"><svg class="icon"><use href="#i-draw"/></svg><div><h3>Make your own strings</h3><p>Select Draw and drag between two points. Longer strings play lower notes. Switch to Play to hear them or select Erase and tap to remove one.</p></div></div>
+    <div class="lesson keyboard"><svg class="icon"><use href="#i-keyboard"/></svg><div><h3>Keyboard</h3><p>Press <strong>A S D F G H J K</strong> for the first eight strings or <strong>1–9</strong> for the first nine. Press Ctrl or ⌘ with Z to undo a change.</p></div></div>
+    <div class="privacy">Video is processed on your device. No recording or upload.</div>
+  </dialog>
+  <dialog id="options" aria-labelledby="settings-title">
+    <div class="dialog-title"><h2 id="settings-title">Settings</h2><button class="close icon-button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <label class="slider-label" for="level">Volume <output for="level"></output></label>
+    <input id="level" type="range" min="0" max="100" value="75">
+    <label class="slider-label" for="reverb">Reverb <output for="reverb"></output></label>
+    <input id="reverb" type="range" min="0" max="100" value="32">
+    <label class="slider-label" for="brightness">Brightness <output for="brightness"></output></label>
+    <input id="brightness" type="range" min="0" max="100" value="55">
+    <label class="switch-label">Show note names<input type="checkbox" id="labels" checked></label>
+    <label class="switch-label">Show hand landmarks<input type="checkbox" id="skeleton" checked></label>
+    <div class="manage"><button id="undo">Undo edit</button><button id="clear">Clear strings</button></div>
+  </dialog>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

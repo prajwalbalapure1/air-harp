@@ -1,0 +1,10 @@
+{
+  "name": "air-harp",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A browser harp for hand gestures, touch, mouse and keyboard.",
+  "scripts": {
+    "test": "node --test tests/harp.test.mjs tests/performance.test.mjs"
+  }
+}
